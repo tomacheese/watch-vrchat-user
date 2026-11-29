@@ -1,9 +1,17 @@
 import { Logger } from '@book000/node-utils'
-import { isTraveling } from '../state/location'
+import { isTraveling, parseLocation } from '../state/location'
 import type { Profile } from '../state/user-state'
 import type { UserStateCoordinator } from '../state/user-state-coordinator'
 
 const logger = Logger.configure('PIPELINE-EVENT-ROUTER')
+const ownerLogger = Logger.configure('OWNER-LOCATION')
+
+/** Payload of the Pipeline `user-location` event (the authenticated account only) */
+interface UserLocationEvent {
+  userId: string
+  location: string
+  user?: unknown
+}
 
 /** Minimal interface an EventEmitter that fires Pipeline business events must satisfy */
 export interface PipelineEventEmitterLike {
@@ -139,13 +147,42 @@ function isFriendDeleteEvent(data: unknown): data is FriendDeleteEvent {
 }
 
 /**
+ * Validates that the event data is a valid UserLocationEvent.
+ *
+ * @param data Data to validate
+ * @returns True if valid
+ */
+function isUserLocationEvent(data: unknown): data is UserLocationEvent {
+  if (typeof data !== 'object' || data === null) return false
+  const obj = data as Record<string, unknown>
+  return typeof obj.userId === 'string' && typeof obj.location === 'string'
+}
+
+/**
+ * Describes the owner's Location for the log without the raw string, instance name or nonce.
+ *
+ * @param raw raw Location
+ * @returns `<wrld_id>:<instanceType>`, `private`, `offline` or `hidden`; undefined for the transient `traveling`
+ */
+function describeOwnerLocation(raw: string): string | undefined {
+  if (isTraveling(raw)) return undefined
+  if (raw === 'private' || raw === 'offline') return raw
+  const parsed = parseLocation(raw)
+  return parsed.visible ? `${parsed.worldId}:${parsed.instance.type}` : 'hidden'
+}
+
+/**
  * Normalizes Pipeline business events into UserObservations and enqueues them to the Coordinator.
+ *
+ * The owner's own `user-location` is only logged (component `OWNER-LOCATION`); it never reaches the Coordinator, so no notification can result.
  *
  * It does not handle liveness (raw messages are handled by PipelineTransportAdapter).
  */
 export class PipelineEventRouter {
   private pipeline: PipelineEventEmitterLike | undefined
   private readonly listeners = new Map<string, (data: unknown) => void>()
+  /** Last logged owner Location token; kept across reconnects so an unchanged Location is not logged again */
+  private lastOwnerLocation: string | undefined
 
   /**
    * Creates a PipelineEventRouter.
@@ -221,6 +258,24 @@ export class PipelineEventRouter {
       this.coordinator.enqueue(data.userId, data.userId, {
         type: 'friend-delete',
       })
+    })
+
+    this.listen('user-location', (data: unknown) => {
+      if (!isUserLocationEvent(data)) {
+        logger.error('Invalid user-location event data')
+        return
+      }
+      const current = describeOwnerLocation(data.location)
+      if (current === undefined || current === this.lastOwnerLocation) return
+      const displayName =
+        typeof data.user === 'object' && data.user !== null
+          ? (data.user as Record<string, unknown>).displayName
+          : undefined
+      const name = typeof displayName === 'string' ? displayName : data.userId
+      ownerLogger.info(
+        `Owner location changed: user=${data.userId} (${name}) ${this.lastOwnerLocation ?? 'none'} -> ${current}`
+      )
+      this.lastOwnerLocation = current
     })
 
     // friend-update arrives for any profile update; payloads carrying status / statusDescription are verified on a live account

@@ -186,8 +186,11 @@ export class Reconciler {
     )
 
     for (const user of knownUsers) {
-      if (snapshot.has(user.userId)) continue
-      if (!(await this.isConfirmedDeleted(vrchat, user.userId))) continue
+      if (
+        snapshot.has(user.userId) ||
+        !(await this.isConfirmedDeleted(vrchat, user.userId))
+      )
+        continue
       if (this.isStopped()) throw new Error('Reconciliation stopped')
       touchedUserIds.push(user.userId)
       this.appendOrDrop(

@@ -76,10 +76,8 @@ rules:
     destinations: [main]
 `
 
-async function waitFor(
-  condition: () => boolean,
-  timeoutMs = 3000
-): Promise<void> {
+async function waitFor(condition: () => boolean): Promise<void> {
+  const timeoutMs = 3000
   const start = Date.now()
   while (!condition()) {
     if (Date.now() - start > timeoutMs) {
@@ -352,7 +350,7 @@ describe('App integration', () => {
 
     // App creates PipelineSupervisor with the default backoff (initialBackoffMs=1000ms),
     // so a fixed 50ms wait would assert before the reconnect happens.
-    await waitFor(() => capturedCallbacks.length > 1, 3000)
+    await waitFor(() => capturedCallbacks.length > 1)
 
     expect(capturedCallbacks.length).toBeGreaterThan(1)
 

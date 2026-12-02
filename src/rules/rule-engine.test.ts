@@ -94,13 +94,13 @@ describe('event.hour', () => {
 
   it('also evaluates arithmetic combined with minutes', () => {
     const after2230 = 'event.hour * 60 + event.minute >= 1350'
-    const at2 = (hour: number, minute: number) =>
+    const at2 = (minute: number) =>
       evaluateRules(
         compileRules([rule('r', after2230)]),
-        buildContext(move, [], {}, new Date(2026, 0, 1, hour, minute))
+        buildContext(move, [], {}, new Date(2026, 0, 1, 22, minute))
       ).matched
-    expect(at2(22, 30)).toEqual(['r'])
-    expect(at2(22, 29)).toEqual([])
+    expect(at2(30)).toEqual(['r'])
+    expect(at2(29)).toEqual([])
   })
 })
 

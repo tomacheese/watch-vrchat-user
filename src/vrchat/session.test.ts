@@ -84,11 +84,11 @@ interface PagedQuery {
   query: { offline?: boolean; offset: number; n: number }
 }
 
-function friends(prefix: string, count: number, location: string): unknown[] {
+function friends(count: number): unknown[] {
   return Array.from({ length: count }, (_, i) => ({
-    id: `${prefix}${i}`,
-    displayName: `${prefix}${i}`,
-    location,
+    id: `on${i}`,
+    displayName: `on${i}`,
+    location: 'wrld_a:1',
   }))
 }
 
@@ -174,7 +174,7 @@ describe('getFriendsSnapshot', () => {
   })
 
   it('also fetches the next page after a page of exactly 100 items', async () => {
-    const getFriends = onlineOnlyFake(friends('on', 100, 'wrld_a:1'))
+    const getFriends = onlineOnlyFake(friends(100))
     const snapshot = await getFriendsSnapshot({
       getFriends,
     } as unknown as VRChat)
@@ -186,7 +186,7 @@ describe('getFriendsSnapshot', () => {
   })
 
   it('merges multiple pages when there are more than 100 items', async () => {
-    const getFriends = onlineOnlyFake(friends('on', 150, 'wrld_a:1'))
+    const getFriends = onlineOnlyFake(friends(150))
     const snapshot = await getFriendsSnapshot({
       getFriends,
     } as unknown as VRChat)
@@ -209,7 +209,7 @@ describe('getFriendsSnapshot', () => {
   })
 
   it('throws even when the second page fails', async () => {
-    const page1 = friends('on', 100, 'wrld_a:1')
+    const page1 = friends(100)
     const getFriends = jest.fn().mockImplementation((options: PagedQuery) => {
       return options.query.offline
         ? Promise.resolve({ data: [] })

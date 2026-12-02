@@ -52,7 +52,7 @@ class FakeTransport implements PipelineTransport {
   }
 }
 
-const fakeVrchat = {} as VRChat
+const fakeVrchat = {} as unknown as VRChat
 
 describe('PipelineSupervisor', () => {
   it('stop also releases the reconnect backoff timer', async () => {

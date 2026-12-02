@@ -86,8 +86,11 @@ export class NotificationDispatcher {
     snapshot: ConfigSnapshot,
     evaluatedAt: Date = new Date()
   ): Promise<PreparedNotification[]> {
-    if (effect.type === 'no-op') return []
-    if (snapshot.rules.every((rule) => !rule.enabled)) return []
+    if (
+      effect.type === 'no-op' ||
+      snapshot.rules.every((rule) => !rule.enabled)
+    )
+      return []
 
     const [previous, current] = await Promise.all([
       this.resolveWorld(effect.previous),

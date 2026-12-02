@@ -61,7 +61,7 @@ function setup(): {
     { initialBackoffMs: 10, maxBackoffMs: 10 }
   )
   const reconciler = new Reconciler(
-    () => ({}) as VRChat,
+    () => ({}) as unknown as VRChat,
     coordinator,
     repository
   )

@@ -104,7 +104,7 @@ describe('UserStateRepository', () => {
         .readFileSync(getUserStateDatabasePath(filePath))
         .subarray(0, 16)
         .toString()
-    ).toBe('SQLite format 3\u0000')
+    ).toBe('SQLite format 3\0')
     expect(readStore(filePath)).toMatchObject({
       schemaVersion: 3,
       baselineCompleted: false,

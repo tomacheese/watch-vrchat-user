@@ -74,9 +74,13 @@ function extractProfile(user: unknown): Profile | undefined {
 function isFriendLocationEvent(data: unknown): data is FriendLocationEvent {
   if (typeof data !== 'object' || data === null) return false
   const obj = data as Record<string, unknown>
-  if (typeof obj.userId !== 'string' || typeof obj.location !== 'string')
+  if (
+    typeof obj.userId !== 'string' ||
+    typeof obj.location !== 'string' ||
+    typeof obj.user !== 'object' ||
+    obj.user === null
+  )
     return false
-  if (typeof obj.user !== 'object' || obj.user === null) return false
   const user = obj.user as Record<string, unknown>
   return typeof user.id === 'string' && typeof user.displayName === 'string'
 }
@@ -90,8 +94,12 @@ function isFriendLocationEvent(data: unknown): data is FriendLocationEvent {
 function isFriendOnlineEvent(data: unknown): data is FriendOnlineEvent {
   if (typeof data !== 'object' || data === null) return false
   const obj = data as Record<string, unknown>
-  if (typeof obj.userId !== 'string') return false
-  if (typeof obj.user !== 'object' || obj.user === null) return false
+  if (
+    typeof obj.userId !== 'string' ||
+    typeof obj.user !== 'object' ||
+    obj.user === null
+  )
+    return false
   const user = obj.user as Record<string, unknown>
   return typeof user.id === 'string' && typeof user.displayName === 'string'
 }

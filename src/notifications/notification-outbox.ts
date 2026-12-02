@@ -125,8 +125,12 @@ export class NotificationOutbox {
     for (const entry of this.repository.getPendingEffects()) {
       if (seen.has(entry.userId)) continue
       seen.add(entry.userId)
-      if (this.activeUsers.has(entry.userId) || this.active.size >= 4) continue
-      if (entry.error) continue
+      if (
+        this.activeUsers.has(entry.userId) ||
+        this.active.size >= 4 ||
+        entry.error
+      )
+        continue
       if (
         entry.deliveries &&
         entry.deliveries.some((delivery) => delivery.status !== 'delivered') &&

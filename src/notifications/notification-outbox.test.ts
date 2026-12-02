@@ -110,7 +110,7 @@ describe('NotificationOutbox', () => {
         .readFileSync(`${file.slice(0, -5)}.sqlite`)
         .subarray(0, 16)
         .toString()
-    ).toBe('SQLite format 3\u0000')
+    ).toBe('SQLite format 3\0')
     const reloaded = new UserStateRepository(file)
     reloaded.load()
     const { outbox, prepareEffect, send } = setup(reloaded)

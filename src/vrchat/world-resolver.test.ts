@@ -217,7 +217,7 @@ describe('WorldResolver', () => {
   })
   it('shares the load and save across initial concurrent fetches and keeps every ID', async () => {
     const read = jest.spyOn(fsPromises, 'readFile')
-    const write = jest.spyOn(fsPromises, 'writeFile')
+    const rename = jest.spyOn(fsPromises, 'rename')
     try {
       const resolver = create(
         jest
@@ -229,14 +229,17 @@ describe('WorldResolver', () => {
         resolver.resolve('wrld_b'),
       ])
       expect(read).toHaveBeenCalledTimes(1)
-      expect(write).toHaveBeenCalledTimes(1)
+      expect(
+        rename.mock.calls.filter(([, destination]) => destination === file)
+      ).toHaveLength(1)
+      expect(fs.readdirSync(dir)).toEqual(['world-cache.json'])
       expect(Object.keys(JSON.parse(fs.readFileSync(file, 'utf8')))).toEqual([
         'wrld_a',
         'wrld_b',
       ])
     } finally {
       read.mockRestore()
-      write.mockRestore()
+      rename.mockRestore()
     }
   })
 

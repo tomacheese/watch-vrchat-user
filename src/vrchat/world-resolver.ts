@@ -1,4 +1,4 @@
-import { Logger } from '@book000/node-utils'
+import { Logger, writeJsonAtomic } from '@book000/node-utils'
 import * as fsPromises from 'node:fs/promises'
 import path from 'node:path'
 import { toError } from '../logger-utils'
@@ -300,7 +300,7 @@ export class WorldResolver {
   }
 
   /**
-   * Persists atomically via tmp file + rename; writes are batched. The
+   * Persists atomically via `writeJsonAtomic`; writes are batched. The
    * in-memory cache is kept even if persisting fails.
    *
    * @param cache Cache to persist
@@ -318,17 +318,11 @@ export class WorldResolver {
           let revision: number
           do {
             revision = this.persistRevision
-            const tmpPath = `${this.filePath}.tmp`
             try {
               await fsPromises.mkdir(path.dirname(this.filePath), {
                 recursive: true,
               })
-              await fsPromises.writeFile(
-                tmpPath,
-                JSON.stringify(Object.fromEntries(cache)),
-                'utf8'
-              )
-              await fsPromises.rename(tmpPath, this.filePath)
+              await writeJsonAtomic(this.filePath, Object.fromEntries(cache))
             } catch (error) {
               logger.warn(
                 `Failed to persist cache ${this.filePath}: ${toError(error).message}`

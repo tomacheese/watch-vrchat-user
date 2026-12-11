@@ -18,13 +18,14 @@ A Node.js / TypeScript application that watches state changes of all VRChat frie
 
 ```bash
 pnpm install                      # install dependencies
-pnpm dev                          # run with reload (tsx watch)
-pnpm start                        # run (tsx ./src/main.ts)
+pnpm dev                          # run with reload (tsx watch, development only)
+pnpm build                        # compile to dist/ (tsconfig.build.json: no tests, declarations or source maps)
+pnpm start                        # run the compiled dist/main.js (build first)
 pnpm lint                         # prettier check + eslint + tsc
 pnpm fix                          # prettier write + eslint --fix
 pnpm test                         # jest (ts-jest, **/*.test.ts) with coverage
 
-# Notification recovery (only while the app is stopped)
+# Notification recovery (only while the app is stopped; runs dist/outbox-cli.js, build first)
 pnpm outbox list
 pnpm outbox retry <id> <destination>
 pnpm outbox discard <id> <destination>
@@ -46,6 +47,7 @@ pnpm outbox discard <id>          # discard the whole event
 - `src/notifications/`: `outbox-types.ts` (persisted raw CEL, expanded destinations, events, payloads and delivery state), `notification-outbox.ts` (evaluates stored effects with the configuration and time of reception, stores payloads before sending, keeps per-user order), `notification-dispatcher.ts` (evaluates all rules and merges matched rules per destination into one payload), `embed-builder.ts` (Discord Embed), `discord-notifier.ts` (native fetch, per-webhook queue, 429 handling, 5xx / permanent 4xx / uncertain classification).
 - `src/health/health-service.ts`: localhost-only `/health` HTTP server reporting `healthy` / `degraded` / `unhealthy`.
 - `src/logger-utils.ts`: `toError` helper.
+- `Dockerfile`: multi-stage (`prod-deps` installs production dependencies, `builder` runs `pnpm build`, `runner` has only `dist/`, production `node_modules` and `curl`, no pnpm / tsx / TypeScript) and starts `node dist/main.js` as PID 1. In the container, run the recovery CLI with `--entrypoint node app dist/outbox-cli.js`. The pnpm image tag must equal `packageManager` and the devcontainer version (`src/dockerfile-pnpm.test.ts`); `patches/` is copied into every install stage so pnpm applies it.
 - `config.example.yaml`: example configuration (copied to `data/config.yaml`); parsed and compiled in tests.
 - `data/`: persisted data (cookies, `friend-states.sqlite`, legacy `friend-states.json`, `world-cache.json`, `owner-cache.json`, `config.yaml`). Git-ignored.
 - `patches/vrchat@<version>.patch`: patch applied to the `vrchat` package (see `patchedDependencies` in `pnpm-workspace.yaml`). When updating `vrchat`, rename or regenerate the patch and verify it still applies.

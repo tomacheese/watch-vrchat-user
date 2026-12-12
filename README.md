@@ -212,7 +212,10 @@ pnpm dev
 
 ### Production mode
 
+`pnpm start` runs the compiled JavaScript in `dist/`, so build it first (`pnpm dev` is the only command that runs the TypeScript sources directly).
+
 ```bash
+pnpm build
 pnpm start
 ```
 
@@ -257,7 +260,7 @@ State and pending notifications are committed in the same SQLite transaction. Th
 
 Notifications are processed in per-user order. Discord rate limits (429) and server errors (5xx) are retried after waiting. Permanent client errors (4xx) are stored as `blocked`, and cases where delivery cannot be confirmed, such as timeouts and lost connections, are stored as `uncertain`. Because the application records that a notification is being sent before the POST, a notification that was still being sent at shutdown also becomes `uncertain` after the restart. To avoid duplicate delivery, uncertain notifications are never retried automatically. When the first notification of a user is `blocked` or `uncertain`, that user's later notifications wait until it is recovered.
 
-Run the recovery commands only while the application is stopped. Running the application and a recovery command against the same state store at the same time is rejected by the SQLite exclusive lock. Make sure `STATE_FILE_PATH` in `.env` points to the same migration source path as the running application.
+Run the recovery commands only while the application is stopped, and run `pnpm build` first because they execute the compiled `dist/outbox-cli.js`. Running the application and a recovery command against the same state store at the same time is rejected by the SQLite exclusive lock. Make sure `STATE_FILE_PATH` in `.env` points to the same migration source path as the running application.
 
 ```bash
 pnpm outbox list
@@ -274,7 +277,7 @@ Use `list` to see the notification IDs and the state of each destination. Also c
 With Docker, stop the application with `docker compose stop app` and run the command with the same volume. Resume with `docker compose start app` when recovery is done.
 
 ```bash
-docker compose run --rm --entrypoint pnpm app outbox list
+docker compose run --rm --entrypoint node app dist/outbox-cli.js list
 ```
 
 ### State file compatibility and recovery from corruption

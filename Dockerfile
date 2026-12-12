@@ -1,9 +1,35 @@
-FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
 
-FROM node:26.15.0-alpine AS runner
+FROM node:26.15.0-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
+
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
+
+WORKDIR /app
+
+# patches are applied by pnpm at install time, so they are needed in every stage that installs dependencies
+COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
+COPY patches patches
+
+FROM base AS prod-deps
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch --prod && \
+  pnpm install --prod --frozen-lockfile --offline
+
+FROM base AS builder
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
+
+COPY tsconfig.json tsconfig.build.json ./
+COPY src src
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline && \
+  pnpm run build
+
+FROM node:26.15.0-alpine AS runner
 
 # hadolint ignore=DL3018
 RUN apk update && \
@@ -13,21 +39,12 @@ RUN apk update && \
   echo "Asia/Tokyo" > /etc/timezone && \
   apk del tzdata
 
-COPY --from=pnpm /opt/pnpm /opt/pnpm
-RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
-
 WORKDIR /app
 
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
-COPY patches patches
-
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
-
-COPY tsconfig.json ./
-COPY src src
-
-# Keep patches in the runtime image: the dependency check run by `pnpm start` (ENTRYPOINT) also reads them
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline
+# The runner has no pnpm, TypeScript or sources: only production dependencies (already patched) and the compiled output
+COPY package.json ./
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
 
 # Point the data paths at /data via environment variables
 ENV COOKIE_FILE_PATH=/data/vrchat-cookies.json
@@ -40,4 +57,5 @@ VOLUME ["/data"]
 
 ENV NODE_ENV=production
 
-ENTRYPOINT [ "pnpm", "start" ]
+# Exec form so that Node is PID 1 and receives SIGTERM for graceful shutdown
+ENTRYPOINT [ "node", "dist/main.js" ]

@@ -15,6 +15,7 @@
     "url": "git@github.com:tomacheese/watch-vrchat-user.git"
   },
   "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "dev": "tsx watch ./src/main.ts",
     "fix": "run-s fix:prettier fix:eslint",
     "fix:eslint": "eslint . -c eslint.config.mjs --fix",
@@ -22,11 +23,11 @@
     "lint": "run-p lint:prettier lint:eslint lint:tsc",
     "lint:eslint": "eslint . -c eslint.config.mjs",
     "lint:prettier": "prettier --check src",
-    "lint:tsc": "tsc",
+    "lint:tsc": "tsc --noEmit",
     "preinstall": "npx only-allow pnpm",
-    "start": "tsx ./src/main.ts",
+    "start": "node dist/main.js",
     "test": "jest --runInBand --passWithNoTests --detectOpenHandles --forceExit --coverage",
-    "outbox": "tsx ./src/outbox-cli.ts"
+    "outbox": "node dist/outbox-cli.js"
   },
   "dependencies": {
     "@book000/node-utils": "1.27.11",

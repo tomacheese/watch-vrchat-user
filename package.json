@@ -41,7 +41,7 @@
     "@book000/eslint-config": "1.17.18",
     "@types/jest": "30.0.0",
     "@types/node": "26.6.12",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "fixpack": "4.0.0",
     "jest": "30.5.2",
     "jest-expect-message": "1.1.3",

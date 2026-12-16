@@ -48,7 +48,7 @@
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.2",
     "ts-jest": "29.4.15",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typed-emitter": "2.1.0",
     "typescript": "6.0.3"
   },

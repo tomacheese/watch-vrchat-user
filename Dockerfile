@@ -1,6 +1,6 @@
 FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
 
-FROM node:26.15.0-alpine AS base
+FROM node:26.15.1-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
@@ -29,7 +29,7 @@ COPY src src
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline && \
   pnpm run build
 
-FROM node:26.15.0-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 
 # hadolint ignore=DL3018
 RUN apk update && \

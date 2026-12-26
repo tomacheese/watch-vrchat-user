@@ -192,8 +192,8 @@ importers:
         specifier: 1.27.27
         version: 1.27.27
       '@marcbachmann/cel-js':
-        specifier: 8.0.0
-        version: 8.0.0
+        specifier: 8.0.1
+        version: 8.0.1
       keyv:
         specifier: 5.6.0
         version: 5.6.0
@@ -774,8 +774,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@marcbachmann/cel-js@8.0.0':
-    resolution: {integrity: sha512-oaTrAziGr3zDLFiMt/yLU3nZuRMawyWQB5X1a0I7s9eGy3JYzX9l8ZXXHyMd64nzbeVFZTewuUShwsZQdK6UCA==}
+  '@marcbachmann/cel-js@8.0.1':
+    resolution: {integrity: sha512-/NKNKHujT17NfCPTSI1tFhuCnwDoGw9SI0Xo6JkDiin4S3EqRXpMkiO9GyALgo9djPfK4b+kYYCl0H4CaF2mug==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -3449,7 +3449,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@marcbachmann/cel-js@8.0.0': {}
+  '@marcbachmann/cel-js@8.0.1': {}
 
   '@opentelemetry/api@1.10.0': {}
 

@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.30
-        version: 1.27.30
+        specifier: 1.27.32
+        version: 1.27.32
       '@marcbachmann/cel-js':
         specifier: 8.0.1
         version: 8.0.1
@@ -416,8 +416,8 @@ packages:
     peerDependencies:
       eslint: ^10.4.0
 
-  '@book000/node-utils@1.27.30':
-    resolution: {integrity: sha512-HtnbARUvO/MEOyhe2L+tUlVSxf5tC6jLDm2heE/um8PGVXQjlfapKvOqXilkoXLqDHODlrhhNCVO4o5cXsACvg==}
+  '@book000/node-utils@1.27.32':
+    resolution: {integrity: sha512-3N/u84k/XAr55FmvvzEveNPY659/GsNe0mdCiZWyiHybxQ5uYZWyiwcZzPJFYwHa6jKkTY6Yq+FP/VjbtTTt/A==}
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -2978,7 +2978,7 @@ snapshots:
       - tsrs
       - typescript
 
-  '@book000/node-utils@1.27.30':
+  '@book000/node-utils@1.27.32':
     dependencies:
       '@sentry/node': 11.29.0
       cycle: 1.0.3

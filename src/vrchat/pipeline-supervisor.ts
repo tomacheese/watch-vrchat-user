@@ -336,7 +336,7 @@ export class PipelineSupervisor {
       onOpen: () => {},
       onClose: (code, reason) => {
         if (myGeneration !== this.generation) return
-        this.startReconnect('raw close', undefined, {
+        this.startReconnect('raw close', {
           closeCode: code,
           closeReason: sanitizeCloseReason(reason),
         })
@@ -347,7 +347,7 @@ export class PipelineSupervisor {
         logger.warn(
           `Pipeline raw error event received (errorType=${errorType})`
         )
-        this.startReconnect('raw error', errorType)
+        this.startReconnect('raw error', { errorType })
       },
       onMessage: () => {
         if (myGeneration !== this.generation) return
@@ -417,7 +417,7 @@ export class PipelineSupervisor {
           reason: 'ping send failed',
           errorType,
         })
-        this.startReconnect('ping send failed', errorType)
+        this.startReconnect('ping send failed', { errorType })
         return
       }
       // Do not re-arm the timeout while the previous ping is still awaiting its pong.
@@ -551,8 +551,10 @@ export class PipelineSupervisor {
    */
   private startReconnect(
     reason: ReconnectReason,
-    errorType?: string,
-    close?: Pick<PipelineDiagnosticEvent, 'closeCode' | 'closeReason'>
+    details: Pick<
+      PipelineDiagnosticEvent,
+      'errorType' | 'closeCode' | 'closeReason'
+    > = {}
   ): void {
     if (this.state === 'stopped' || this.state === 'reconnecting') {
       return
@@ -562,8 +564,7 @@ export class PipelineSupervisor {
     const now = Date.now()
     this.recordDiagnostic('reconnect-triggered', {
       reason,
-      errorType,
-      ...close,
+      ...details,
       msSinceLastMessage: this.lastMessageAt
         ? now - this.lastMessageAt.getTime()
         : undefined,

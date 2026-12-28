@@ -55,19 +55,17 @@ function rule(name: string, when: string, enabled = true): RawRule {
  *
  * @param when CEL expression
  * @param effect effect
- * @param membership favorite group
- * @param worlds World resolution result
+ * @param context favorite group (`membership`) and world resolution result (`worlds`)
  * @returns Evaluation result
  */
 function run(
   when: string,
   effect: NotifiableEffect,
-  membership: string[] = [],
-  worlds = {}
+  context: { membership?: string[]; worlds?: object } = {}
 ) {
   return evaluateRules(
     compileRules([rule('r', when)]),
-    buildContext(effect, membership, worlds)
+    buildContext(effect, context.membership ?? [], context.worlds ?? {})
   )
 }
 
@@ -237,10 +235,11 @@ describe('compileRules / evaluateRules', () => {
 
   it('AC-3: matches only when the World name contains the dance keyword', () => {
     expect(
-      run(dance, move, [], { current: { name: 'ダンスの世界' } }).matched
+      run(dance, move, { worlds: { current: { name: 'ダンスの世界' } } })
+        .matched
     ).toEqual(['r'])
     expect(
-      run(dance, move, [], { current: { name: 'other' } }).matched
+      run(dance, move, { worlds: { current: { name: 'other' } } }).matched
     ).toEqual([])
   })
 
@@ -248,16 +247,18 @@ describe('compileRules / evaluateRules', () => {
     const when =
       'current.location != null && current.location.world.capacity >= 24'
     expect(
-      run(when, move, [], { current: { name: 'W', capacity: 32 } }).matched
+      run(when, move, { worlds: { current: { name: 'W', capacity: 32 } } })
+        .matched
     ).toEqual(['r'])
     expect(
-      run(when, move, [], { current: { name: 'W', capacity: 16 } }).matched
+      run(when, move, { worlds: { current: { name: 'W', capacity: 16 } } })
+        .matched
     ).toEqual([])
   })
 
   it('a rule using the World capacity errors when the capacity is missing', () => {
-    const result = run('current.location.world.capacity >= 24', move, [], {
-      current: { name: 'W' },
+    const result = run('current.location.world.capacity >= 24', move, {
+      worlds: { current: { name: 'W' } },
     })
     expect(result.matched).toEqual([])
     expect(result.errors).toHaveLength(1)
@@ -289,9 +290,11 @@ describe('compileRules / evaluateRules', () => {
       previous: state('usr_x', 'offline', null),
       current: state('usr_x', 'online', null),
     }
-    expect(run(when, online, ['group_0']).matched).toEqual(['r'])
-    expect(run(when, online, ['group_1']).matched).toEqual([])
-    expect(run(when, online, []).matched).toEqual([])
+    expect(run(when, online, { membership: ['group_0'] }).matched).toEqual([
+      'r',
+    ])
+    expect(run(when, online, { membership: ['group_1'] }).matched).toEqual([])
+    expect(run(when, online, { membership: [] }).matched).toEqual([])
   })
 
   it('status-change can reference status / statusDescription from CEL', () => {
@@ -324,7 +327,7 @@ describe('compileRules / evaluateRules', () => {
     }
     const when =
       'event.type == "friend-delete" && "group_0" in previous.favoriteGroups'
-    expect(run(when, del, ['group_0']).matched).toEqual(['r'])
+    expect(run(when, del, { membership: ['group_0'] }).matched).toEqual(['r'])
   })
 
   it('referencing current.location errors when current is null, while null comparison works', () => {

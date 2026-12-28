@@ -148,13 +148,10 @@ export class NotificationDispatcher {
       return {
         name,
         url: destination.url,
-        embed: buildEmbed(
-          effect,
-          worlds,
-          ruleNames,
-          evaluatedAt.toISOString(),
-          owners
-        ),
+        embed: buildEmbed(effect, worlds, ruleNames, {
+          now: evaluatedAt.toISOString(),
+          owners,
+        }),
       }
     })
   }

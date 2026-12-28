@@ -181,9 +181,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-patchedDependencies:
-  vrchat@2.26.0: f66d70dc1e1c46d2972e2afdfdca0aac26574d98715a2ae975f867aacecb3b5b
-
 importers:
 
   .:
@@ -201,8 +198,8 @@ importers:
         specifier: 5.3.6
         version: 5.3.6
       vrchat:
-        specifier: 2.26.0
-        version: 2.26.0(patch_hash=f66d70dc1e1c46d2972e2afdfdca0aac26574d98715a2ae975f867aacecb3b5b)(supports-color@8.1.1)
+        specifier: 2.27.0
+        version: 2.27.0(supports-color@8.1.1)
       yaml:
         specifier: 2.9.1
         version: 2.9.1
@@ -2764,8 +2761,8 @@ packages:
     resolution: {integrity: sha512-kiGUalWN+rgBJ/1OHZsBtU4rXZOfj/7rKQxULKlIzwzQSvMJUUNgPwJEEh7gU6xEVxC0ahoOBvN2YI8GH6FNgA==}
     engines: {node: '>=10.12.0'}
 
-  vrchat@2.26.0:
-    resolution: {integrity: sha512-i4UkZHCFIbKt46Ep+AK/tU8OrIaUuput0fUSjqR0muY+O2B05QAlkJrdeEwbBnh2eHs5hK18uGzztA2TfNe6rA==}
+  vrchat@2.27.0:
+    resolution: {integrity: sha512-pquBFOC3NLrCBf8tI6jndPWCQR5GYpIcQUsWuAE92HrHVfvUN4/FyC6iKGvRr+dA0tkCrvnKNG7FV4E0+aGDrA==}
 
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
@@ -5574,7 +5571,7 @@ snapshots:
       '@types/istanbul-lib-coverage': 2.0.6
       convert-source-map: 2.0.0
 
-  vrchat@2.26.0(patch_hash=f66d70dc1e1c46d2972e2afdfdca0aac26574d98715a2ae975f867aacecb3b5b)(supports-color@8.1.1):
+  vrchat@2.27.0(supports-color@8.1.1):
     dependencies:
       cacheable: 1.10.4
       debug: 4.4.3(supports-color@8.1.1)

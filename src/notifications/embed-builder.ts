@@ -20,20 +20,20 @@ const STYLES: Record<
   { emoji: string; label: string; color: number }
 > = {
   'location-change': {
-    emoji: '\u{1F4CD}',
+    emoji: '📍',
     label: 'ロケーション変更',
     color: 0x00_aa_ff,
   },
-  online: { emoji: '\u{1F7E2}', label: 'オンライン', color: 0x00_ff_00 },
-  offline: { emoji: '\u{26AB}', label: 'オフライン', color: 0x80_80_80 },
-  'friend-add': { emoji: '\u{2795}', label: 'フレンド追加', color: 0xff_aa_00 },
+  online: { emoji: '🟢', label: 'オンライン', color: 0x00_ff_00 },
+  offline: { emoji: '⚫', label: 'オフライン', color: 0x80_80_80 },
+  'friend-add': { emoji: '➕', label: 'フレンド追加', color: 0xff_aa_00 },
   'friend-delete': {
-    emoji: '\u{2796}',
+    emoji: '➖',
     label: 'フレンド削除',
     color: 0xff_44_44,
   },
   'status-change': {
-    emoji: '\u{1F4AC}',
+    emoji: '💬',
     label: 'ステータス変更',
     color: 0xaa_55_ff,
   },
@@ -106,7 +106,7 @@ function describeOwner(
   owner: WorldResolveResult | undefined
 ): string {
   if (instance.ownerId === '') return ''
-  const icon = instance.type.startsWith('group') ? '\u{1F465}' : '\u{1F464}'
+  const icon = instance.type.startsWith('group') ? '👥' : '👤'
   const name =
     owner?.name === undefined || owner.stale === true
       ? instance.ownerId
@@ -171,17 +171,16 @@ function describeChange(
  * @param effect Effect to notify about
  * @param worlds World resolution results
  * @param ruleNames Matched rule names (in config order)
- * @param now Timestamp (ISO 8601)
- * @param owners Instance owner name resolution results
+ * @param options Timestamp (`now`, ISO 8601) and instance owner name resolution results (`owners`)
  * @returns Discord Embed
  */
 export function buildEmbed(
   effect: NotifiableEffect,
   worlds: ContextWorlds,
   ruleNames: readonly string[],
-  now: string = new Date().toISOString(),
-  owners: ContextOwners = {}
+  options: { now?: string; owners?: ContextOwners } = {}
 ): DiscordEmbed {
+  const { now = new Date().toISOString(), owners = {} } = options
   const style = STYLES[effect.type]
   const subject = effect.current ?? effect.previous
   const name = subject?.displayName ?? ''

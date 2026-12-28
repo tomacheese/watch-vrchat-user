@@ -360,23 +360,15 @@ describe('buildEmbed', () => {
   })
 
   it('shows the owner name when resolved and the ID when not', () => {
-    const resolved = buildEmbed(
-      move,
-      { current: { name: 'New' } },
-      ['r'],
-      undefined,
-      { current: { name: 'Owner Name' } }
-    )
+    const resolved = buildEmbed(move, { current: { name: 'New' } }, ['r'], {
+      owners: { current: { name: 'Owner Name' } },
+    })
     expect(resolved.fields?.[2].value).toBe(
       `${linked('New', 'Friends+ #2', '2~hidden(usr_o)')} · 👤 [Owner Name](${HOME}/user/usr_o)`
     )
-    const failed = buildEmbed(
-      move,
-      { current: { name: 'New' } },
-      ['r'],
-      undefined,
-      { current: { stale: true } }
-    )
+    const failed = buildEmbed(move, { current: { name: 'New' } }, ['r'], {
+      owners: { current: { stale: true } },
+    })
     expect(failed.fields?.[2].value).toBe(
       `${linked('New', 'Friends+ #2', '2~hidden(usr_o)')} · 👤 [usr_o](${HOME}/user/usr_o)`
     )

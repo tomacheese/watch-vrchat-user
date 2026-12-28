@@ -10,9 +10,7 @@ RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /app
 
-# patches are applied by pnpm at install time, so they are needed in every stage that installs dependencies
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
-COPY patches patches
 
 FROM base AS prod-deps
 
